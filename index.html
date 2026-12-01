@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calendrier de l'Avent du BBV</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE  : festif mais net, une soirée étudiante basque à Noël
+   IDEA   : un vrai calendrier de l'Avent en carton, cases numérotées dans le désordre
+   PICTURE: la grille de 24 portes, la case du jour qui brille ; côté orga, une roue
+   COLOUR : vert basque profond, portes blanches, rouge ikurriña pour le jour J
+   TYPE/LAYOUT : Archivo 900 pour les numéros, une colonne, grille fluide */
+:root{--vert:#0b3a2a;--vert2:#0f4d37;--rouge:#d52b1e;--blanc:#fff;--encre:#10231b;--doux:#cfe3d8;--or:#f2c14e}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--vert);color:var(--blanc);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;
+  background-image:radial-gradient(circle at 15% 10%,rgba(255,255,255,.06) 0 2px,transparent 3px),radial-gradient(circle at 70% 40%,rgba(255,255,255,.05) 0 2px,transparent 3px);background-size:90px 90px,130px 130px}
+.wrap{max-width:1100px;margin:0 auto;padding:clamp(20px,4vw,48px) max(4vw,14px) 60px}
+header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;margin-bottom:24px}
+h1{font-weight:900;font-size:clamp(30px,5.4vw,52px);line-height:1.02;margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1 span{display:block;font-size:.42em;font-weight:800;color:var(--doux);letter-spacing:0;margin-bottom:6px}
+.sous{color:var(--doux);margin:8px 0 0;max-width:60ch}
+.statut{background:var(--vert2);border:1px solid rgba(255,255,255,.15);border-radius:14px;padding:10px 14px;font-weight:600;font-size:15px}
+.statut b{color:var(--or)}
+.demo{background:var(--or);color:var(--encre);font-weight:700;font-size:14px;text-align:center;padding:8px 12px}
+.grille{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(8px,1.4vw,14px)}
+.case{position:relative;aspect-ratio:1;border:0;border-radius:14px;background:var(--blanc);color:var(--encre);font:inherit;padding:10px;display:flex;flex-direction:column;justify-content:space-between;text-align:left;box-shadow:0 4px 0 rgba(0,0,0,.25);transition:transform .15s}
+.case .n{font-weight:900;font-size:clamp(28px,4.6vw,46px);line-height:1;color:var(--rouge)}
+.case .t{font-size:13px;font-weight:600;line-height:1.25;overflow-wrap:anywhere}
+.case.grande{grid-column:span 2;aspect-ratio:auto}
+.case.future{background:#e6efe9;color:#5d7368;cursor:not-allowed}
+.case.future .n{color:#9fb3a8}
+.case.passee{background:#1c5a43;color:var(--doux);box-shadow:none;cursor:default}
+.case.passee .n{color:#ffffff66}
+.case.jour{background:var(--rouge);color:var(--blanc);cursor:pointer;outline:3px solid var(--or);outline-offset:3px;animation:pulse 2.2s ease-in-out infinite}
+.case.jour .n{color:var(--blanc)}
+.case.jour:hover{transform:translateY(-3px)}
+.case.ferme{background:#7a1a12;color:#ffd9d4;cursor:default;animation:none;outline:0}
+.case.fait::after{content:"Inscrit ✓";position:absolute;top:8px;right:8px;background:var(--or);color:var(--encre);font-size:12px;font-weight:800;padding:2px 7px;border-radius:99px}
+.case:focus-visible{outline:3px solid var(--or);outline-offset:3px}
+@keyframes pulse{50%{transform:scale(1.03)}}
+@media(prefers-reduced-motion:reduce){.case.jour{animation:none}}
+@media(max-width:700px){.grille{grid-template-columns:repeat(4,minmax(0,1fr))}.case .t{font-size:12px}}
+@media(max-width:420px){.grille{grid-template-columns:repeat(3,minmax(0,1fr))}}
+footer{margin-top:28px;color:var(--doux);font-size:14px;display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:space-between}
+footer a{color:var(--doux)}
+/* modale */
+.voile{position:fixed;inset:0;background:rgba(5,20,14,.72);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}
+.voile.on{display:flex}
+.modale{background:var(--blanc);color:var(--encre);border-radius:18px;width:min(460px,100%);max-height:94vh;overflow:auto;padding:22px}
+.modale h2{margin:0 0 4px;font-size:26px;font-weight:900;color:var(--rouge);line-height:1.1}
+.modale p{margin:0 0 14px;color:#3d5248}
+label{display:block;font-weight:600;font-size:14px;margin:10px 0 4px}
+input,select{width:100%;font:inherit;font-size:16px;padding:11px 12px;border:1.5px solid #b9cbc1;border-radius:10px;background:#fff;color:var(--encre)}
+input:focus,select:focus{outline:3px solid #f2c14e88;border-color:var(--vert)}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.check{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:13px;margin-top:14px}
+.check input{width:20px;height:20px;flex:none;margin-top:1px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 18px;border-radius:12px;border:0;font:inherit;font-weight:800;cursor:pointer;background:var(--rouge);color:#fff}
+.btn.sec{background:#e6efe9;color:var(--encre)}
+.btn:disabled{opacity:.55;cursor:wait}
+.actions{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.actions .btn{flex:1}
+.msg{margin-top:12px;font-weight:600;font-size:14px}
+.msg.err{color:var(--rouge)}.msg.ok{color:#0f6b46}
+/* orga */
+.orga{display:none}
+.panneau{background:var(--blanc);color:var(--encre);border-radius:18px;padding:clamp(16px,3vw,28px)}
+.orga-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:820px){.orga-grid{grid-template-columns:1fr}}
+.roue-box{position:relative;max-width:460px;margin:0 auto;aspect-ratio:1}
+.roue-box canvas{width:100%;height:100%;display:block}
+.fleche{position:absolute;top:-6px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:16px solid transparent;border-right:16px solid transparent;border-top:30px solid var(--encre);filter:drop-shadow(0 2px 0 #fff)}
+.resultat{margin-top:16px;padding:16px;border-radius:14px;background:#fff4d6;border:2px solid var(--or);display:none}
+.resultat.on{display:block}
+.resultat .nom{font-size:28px;font-weight:900;color:var(--rouge);line-height:1.1}
+.liste{max-height:260px;overflow:auto;border:1px solid #dde7e1;border-radius:12px;margin-top:10px}
+.liste div{padding:8px 12px;border-bottom:1px solid #eef3f0;font-size:14px}
+.chips{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px;margin-top:12px}
+.chip{border:1.5px solid #cfdcd4;background:#fff;border-radius:10px;padding:6px 4px;text-align:center;font:inherit;font-size:13px;cursor:pointer;min-height:44px;color:var(--encre)}
+.chip b{display:block;font-size:16px}
+.chip.sel{border-color:var(--rouge);background:#fdecea}
+.chip.won b{color:#0f6b46}
+.petit{font-size:13px;color:#5d7368}
+</style>
+</head>
+<body>
+<div id="demo" class="demo" hidden>Aperçu démo : données fictives, rien n'est enregistré.</div>
+
+<div class="wrap" id="public">
+  <header>
+    <div>
+      <h1><span>ESTIA · Bureau des Bons Vivants</span><b id="titre" style="font-weight:900">Calendrier de l'Avent du BBV</b></h1>
+      <p class="sous" id="sous">Une case par jour, un tirage au sort chaque nuit à minuit.</p>
+    </div>
+    <div class="statut" id="statut">Chargement…</div>
+  </header>
+  <div class="grille" id="grille" aria-label="Calendrier de l'Avent"></div>
+  <footer>
+    <span>Tirage au sort à minuit parmi les inscrits de chaque case, jusqu'au 24 décembre.</span>
+    <a href="#" id="lienOrga">Espace orga</a>
+  </footer>
+</div>
+
+<div class="wrap orga" id="orga">
+  <header>
+    <div><h1><span>Espace orga</span>Tirage au sort</h1></div>
+    <a href="#" id="retour" class="statut" style="color:#fff;text-decoration:none">← Voir le calendrier</a>
+  </header>
+  <div class="panneau" id="login">
+    <label for="lemail">Email orga</label>
+    <input id="lemail" type="email" autocomplete="username" inputmode="email">
+    <label for="mdp">Mot de passe</label>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><input id="mdp" type="password" autocomplete="current-password" style="flex:1 1 220px"><button class="btn" id="btnLogin">Entrer</button></div>
+    <div class="msg err" id="loginMsg"></div>
+  </div>
+  <div class="panneau" id="dash" hidden>
+    <div class="orga-grid">
+      <div>
+        <div class="roue-box"><canvas id="roue" width="920" height="920"></canvas><div class="fleche"></div></div>
+        <div class="actions"><button class="btn" id="btnTourner">Faire tourner la roue</button><button class="btn sec" id="btnRefaire" hidden>Re-tirer</button></div>
+        <div class="resultat" id="resultat"></div>
+      </div>
+      <div>
+        <h2 style="margin:0;font-size:22px;font-weight:900" id="jourTitre">Jour</h2>
+        <p class="petit" id="jourInfo"></p>
+        <div class="liste" id="liste"></div>
+        <p class="petit" style="margin-top:16px">Choisir un jour</p>
+        <div class="chips" id="chips"></div>
+        <div class="actions"><button class="btn sec" id="btnCsv">Télécharger les inscrits (CSV)</button><button class="btn sec" id="btnLogout">Se déconnecter</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="voile" id="voile" role="dialog" aria-modal="true" aria-labelledby="mTitre">
+  <form class="modale" id="form" novalidate>
+    <h2 id="mTitre">Case du 1er décembre</h2>
+    <p id="mLot">Inscris-toi avant minuit pour le tirage au sort.</p>
+    <div class="duo">
+      <div><label for="prenom">Prénom</label><input id="prenom" required autocomplete="given-name"></div>
+      <div><label for="nom">Nom</label><input id="nom" required autocomplete="family-name"></div>
+    </div>
+    <label for="email">Email</label><input id="email" type="email" required autocomplete="email" inputmode="email">
+    <label for="tel">Téléphone</label><input id="tel" type="tel" required autocomplete="tel" inputmode="tel">
+    <label for="promo">Promo</label>
+    <select id="promo"><option value="">Choisir…</option><option>CI 1A</option><option>CI 2A</option><option>CI 3A</option><option>Bachelor</option><option>Master / autre</option><option>Personnel ESTIA</option></select>
+    <label class="check"><input type="checkbox" id="consent"> J'accepte que le BBV utilise mes coordonnées uniquement pour le tirage au sort et pour me contacter si je gagne. Elles seront supprimées après le 24 décembre.</label>
+    <div class="msg" id="fMsg"></div>
+    <div class="actions"><button type="button" class="btn sec" id="btnAnnuler">Annuler</button><button type="submit" class="btn" id="btnEnvoyer">Je participe</button></div>
+  </form>
+</div>
+
+<script>
+/* ====== CONFIG : colle ici les 2 valeurs de Supabase (Project Settings > API) ====== */
+const SUPABASE_URL = "https://quuruenpzuzggnjaksnz.supabase.co";
+const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InF1dXJ1ZW5wenV6Z2duamFrc256Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYxNTA4NzAsImV4cCI6MjExMTcyNjg3MH0.Dh0xltg4jmH4v5jeueTNIZZnWK0NAeSvzF0aRhxleXU";
+/* ================================================================================ */
+const MODE_SERVEUR = "";
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const ORDRE = [14,3,22,9,17,1,11,20,6,15,24,4,19,8,13,2,23,10,5,18,12,7,16,21]; // disposition des portes
+const DEMO = /XXXX|COLLE-ICI/.test(SUPABASE_URL + SUPABASE_ANON_KEY) || typeof supabase === "undefined";
+const sb = DEMO ? null : supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+let etat = null, jourChoisi = null;
+
+/* ---------- API : Apps Script, ou démo locale ---------- */
+const appel = (fn, ...args) => new Promise((ok, ko) => {
+  if (DEMO) { try { ok(MOCK[fn](...args)); } catch (e) { ko(e); } return; }
+  API[fn](...args).then(ok, ko);
+});
+
+/* ---------- API Supabase ---------- */
+function jourParis() {
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-CA", {timeZone:"Europe/Paris", year:"numeric", month:"numeric", day:"numeric"}).formatToParts(new Date()).map(x => [x.type, x.value]));
+  const a = +p.year, m = +p.month, d = +p.day;
+  return { jour: (a === 2026 && m === 12 && d <= 24) ? d : null, avant: a < 2026 || (a === 2026 && m < 12) };
+}
+const ko_ = (error, defaut) => { throw new Error(defaut || error.message); };
+const API = {
+  async getEtat() {
+    const t = jourParis();
+    const { data, error } = await sb.rpc("gagnants_publics");
+    const g = {}; if (!error && data) data.forEach(r => { g[r.jour] = r.nom; });
+    return { nom: "Calendrier de l'Avent du BBV", sousTitre: "Une case par jour, un tirage au sort chaque nuit à minuit. Joyeux Noël les Bons Vivants !",
+      annee: 2026, aujourdhui: t.jour, ouvert: t.jour !== null, avant: t.avant,
+      jours: Array.from({length: 24}, (_, i) => ({ jour: i + 1, gagnant: g[i + 1] || "" })) };
+  },
+  async inscrire(f) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email)) throw new Error("Adresse email invalide.");
+    if (f.tel.replace(/\D/g, "").length < 9) throw new Error("Numéro de téléphone invalide.");
+    const { error } = await sb.from("inscriptions").insert({ jour: f.jour, prenom: f.prenom.slice(0, 80), nom: f.nom.slice(0, 80),
+      email: f.email.toLowerCase().slice(0, 120), tel: f.tel.slice(0, 30), promo: f.promo || null, consentement: !!f.consentement });
+    if (error) {
+      if (error.code === "23505") return { ok: true, message: "Tu es déjà inscrit·e pour aujourd'hui. Bonne chance !" };
+      if (error.code === "42501") throw new Error("Seule la case d'aujourd'hui est ouverte (heure de Paris).");
+      if (error.code === "23514") throw new Error("Vérifie ton email et ton téléphone.");
+      throw new Error("Oups, l'inscription n'est pas passée. Réessaie dans un instant.");
+    }
+    return { ok: true, message: "C'est noté " + f.prenom + " ! Tirage au sort à minuit, bonne chance !" };
+  },
+  async adminEtat(cred) {
+    if (cred && cred.email) {
+      const { error } = await sb.auth.signInWithPassword({ email: cred.email, password: cred.mdp });
+      if (error) throw new Error("Email ou mot de passe incorrect.");
+    }
+    const { data: orga } = await sb.rpc("est_orga");
+    if (!orga) { await sb.auth.signOut(); throw new Error("Ce compte n'est pas orga."); }
+    const counts = await Promise.all(Array.from({length: 24}, (_, i) =>
+      sb.from("inscriptions").select("id", { count: "exact", head: true }).eq("jour", i + 1).then(r => r.count || 0)));
+    const { data: gs } = await sb.from("gagnants").select("*");
+    const g = {}; (gs || []).forEach(r => { g[r.jour] = r; });
+    return { aujourdhui: jourParis().jour, jours: counts.map((nb, i) => ({ jour: i + 1, nb, gagnant: g[i + 1] || null })) };
+  },
+  async adminParticipants(_, j) {
+    const { data, error } = await sb.from("inscriptions").select("id,prenom,nom,email,tel,promo,created_at").eq("jour", j).order("id").range(0, 4999);
+    if (error) ko_(error);
+    return data;
+  },
+  async adminTirer(_, j, refaire) {
+    const { data, error } = await sb.rpc("tirer", { p_jour: j, p_refaire: !!refaire });
+    if (error) ko_(error, error.message.replace(/^.*?: /, ""));
+    return data;
+  }
+};
+const MOCK = (() => {
+  const d = new Date(), j = d.getMonth() === 11 && d.getDate() <= 24 ? d.getDate() : 5;
+  const noms = [["Léa","Etcheverry","CI 1A"],["Antonin","Darrigrand","CI 2A"],["Maialen","Iriart","CI 1A"],["Hugo","Lacarra","CI 3A"],["Inès","Bordagaray","Bachelor"],["Théo","Haramboure","CI 2A"],["Clara","Duhalde","CI 1A"],["Mattin","Elissalde","CI 3A"],["Jade","Ospital","CI 1A"],["Lucas","Mendiboure","CI 2A"],["Ana","Larre","Master / autre"],["Paul","Uhart","CI 1A"]];
+  const ins = {}, gag = {};
+  for (let k = 1; k < j; k++) { ins[k] = noms.slice(0, 5 + (k * 3) % 8).map(n => ({prenom:n[0],nom:n[1],promo:n[2],email:n[0]+"@x.fr"})); gag[k] = ins[k][(k*5) % ins[k].length]; }
+  ins[j] = noms.slice(0, 9).map(n => ({prenom:n[0],nom:n[1],promo:n[2],email:n[0]+"@x.fr"}));
+  const jours = () => Array.from({length:24}, (_, i) => ({jour:i+1, gagnant: gag[i+1] ? gag[i+1].prenom+" "+gag[i+1].nom[0]+"." : ""}));
+  return {
+    getEtat: () => ({nom:"Calendrier de l'Avent du BBV", sousTitre:"Une case par jour, un tirage au sort chaque nuit à minuit. Joyeux Noël les Bons Vivants !", aujourdhui:j, ouvert:true, avant:false, jours:jours()}),
+    inscrire: f => { if (!f.consentement) throw new Error("Merci d'accepter l'utilisation de tes coordonnées pour le tirage."); ins[j].push({prenom:f.prenom,nom:f.nom,promo:f.promo,email:f.email}); return {ok:true, message:"C'est noté "+f.prenom+" ! Tirage au sort à minuit, bonne chance !"}; },
+    adminEtat: m => { if (m === null) throw new Error("Mot de passe incorrect."); return {aujourdhui:j, lienSheet:"", jours:jours().map(x => ({jour:x.jour, nb:(ins[x.jour]||[]).length, gagnant: gag[x.jour] ? {...gag[x.jour], tel:"06 00 00 00 00", mode:"Roue"} : null}))}; },
+    adminParticipants: (m, k) => (ins[k] || []).map(p => ({prenom:p.prenom, nom:p.nom, promo:p.promo})),
+    adminTirer: (m, k, refaire) => { const l = ins[k] || []; if (!l.length) throw new Error("Aucun inscrit pour le "+k+" décembre."); if (gag[k] && !refaire) return {index:l.indexOf(gag[k]), gagnant:{...gag[k], tel:"06 00 00 00 00"}, deja:true, nb:l.length}; let i; do { i = Math.floor(Math.random()*l.length); } while (l.length > 1 && l[i] === gag[k]); gag[k] = l[i]; return {index:i, gagnant:{...l[i], tel:"06 00 00 00 00"}, deja:false, nb:l.length}; }
+  };
+})();
+const errTxt = e => (e && e.message ? e.message : String(e)).replace(/^Exception:\s*/, "");
+const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+
+/* ---------- Calendrier public ---------- */
+function libelleJour(j) { return j === 1 ? "1er décembre" : j + " décembre"; }
+
+function rendreCalendrier() {
+  $("titre").textContent = etat.nom;
+  $("sous").textContent = etat.sousTitre;
+  const a = etat.aujourdhui;
+  $("statut").innerHTML = a
+    ? (etat.ouvert ? "Case du jour : <b>" + esc(libelleJour(a)) + "</b> · ouverte jusqu'à minuit" : "Case du " + esc(libelleJour(a)) + " fermée")
+    : (etat.avant ? "Ouverture le <b>1er décembre</b>" : "Le calendrier est terminé. Joyeux Noël !");
+  $("grille").innerHTML = ORDRE.map(n => {
+    const d = etat.jours[n - 1];
+    let cls = "future", txt = "🔒", dis = true;
+    if (a && n === a) {
+      if (etat.ouvert) { cls = "jour" + (lsGet("bbv-avent-" + etat.annee + "-" + n) ? " fait" : ""); txt = "Ouvre-moi !"; dis = false; }
+      else { cls = "jour ferme"; txt = d.gagnant ? "Gagnant : " + d.gagnant : "Tirage en cours…"; }
+    } else if ((a && n < a) || (!a && !etat.avant)) {
+      cls = "passee"; txt = d.gagnant ? "Gagnant : " + d.gagnant : "Fermée";
+    }
+    return '<button type="button" class="case ' + cls + '" data-j="' + n + '"' + (dis ? ' aria-disabled="true"' : "") + ' aria-label="' + esc(libelleJour(n) + " : " + txt) + '"><span class="n">' + n + '</span><span class="t">' + esc(txt) + "</span></button>";
+  }).join("");
+}
+
+$("grille").addEventListener("click", e => {
+  const c = e.target.closest(".case");
+  if (!c || !c.classList.contains("jour") || c.classList.contains("ferme")) return;
+  ouvrirForm(Number(c.dataset.j));
+});
+
+function ouvrirForm(j) {
+  jourChoisi = j;
+  $("mTitre").textContent = "Case du " + libelleJour(j);
+  $("mLot").textContent = "Inscris-toi avant minuit pour le tirage au sort.";
+  $("fMsg").textContent = ""; $("fMsg").className = "msg";
+  $("voile").classList.add("on");
+  try { const s = JSON.parse(lsGet("bbv-avent-moi") || "{}"); ["prenom","nom","email","tel","promo"].forEach(k => { if (s[k] && !$(k).value) $(k).value = s[k]; }); } catch (e) {}
+  setTimeout(() => $("prenom").focus(), 50);
+}
+const fermerForm = () => $("voile").classList.remove("on");
+$("btnAnnuler").addEventListener("click", fermerForm);
+$("voile").addEventListener("click", e => { if (e.target === $("voile")) fermerForm(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") fermerForm(); });
+
+$("form").addEventListener("submit", e => {
+  e.preventDefault();
+  const f = { jour: jourChoisi, prenom: $("prenom").value.trim(), nom: $("nom").value.trim(), email: $("email").value.trim(), tel: $("tel").value.trim(), promo: $("promo").value, consentement: $("consent").checked };
+  const m = $("fMsg");
+  if (!f.prenom || !f.nom || !f.email || !f.tel) { m.className = "msg err"; m.textContent = "Remplis prénom, nom, email et téléphone."; return; }
+  if (!f.consentement) { m.className = "msg err"; m.textContent = "Coche la case de consentement pour participer."; return; }
+  $("btnEnvoyer").disabled = true; m.className = "msg"; m.textContent = "Envoi…";
+  appel("inscrire", f).then(r => {
+    m.className = "msg ok"; m.textContent = r.message;
+    lsSet("bbv-avent-" + etat.annee + "-" + jourChoisi, "1");
+    lsSet("bbv-avent-moi", JSON.stringify({prenom:f.prenom, nom:f.nom, email:f.email, tel:f.tel, promo:f.promo}));
+    rendreCalendrier();
+    setTimeout(fermerForm, 2200);
+  }).catch(err => { m.className = "msg err"; m.textContent = errTxt(err); })
+    .finally(() => { $("btnEnvoyer").disabled = false; });
+});
+
+/* ---------- Espace orga ---------- */
+let mdp = "", admin = null, jourOrga = null, participants = [], angle = 0, tourne = false;
+const COUL = ["#d52b1e","#0f4d37","#f2c14e","#1c7a55","#b3241a","#e9e2cf"];
+
+function montrerOrga(on) {
+  $("public").style.display = on ? "none" : "";
+  $("orga").style.display = on ? "block" : "none";
+  if (on && !admin) { setTimeout(() => $("lemail").focus(), 50); if (sb) sb.auth.getSession().then(({ data }) => { if (data.session) entrer(null); }); }
+}
+$("lienOrga").addEventListener("click", e => { e.preventDefault(); montrerOrga(true); });
+$("retour").addEventListener("click", e => { e.preventDefault(); montrerOrga(false); });
+$("lemail").addEventListener("keydown", e => { if (e.key === "Enter") $("mdp").focus(); });
+$("mdp").addEventListener("keydown", e => { if (e.key === "Enter") $("btnLogin").click(); });
+
+$("btnLogin").addEventListener("click", () => {
+  $("loginMsg").textContent = "";
+  mdp = { email: $("lemail").value.trim(), mdp: $("mdp").value };
+  if (!DEMO && (!mdp.email || !mdp.mdp)) { $("loginMsg").textContent = "Entre ton email et ton mot de passe."; return; }
+  if (DEMO) mdp = $("mdp").value || "demo";
+  entrer(mdp);
+});
+function entrer(cred) {
+  $("btnLogin").disabled = true;
+  appel("adminEtat", cred).then(r => { admin = r; $("login").hidden = true; $("dash").hidden = false; choisirJour(r.aujourdhui || 1); })
+    .catch(err => { if (cred) $("loginMsg").textContent = errTxt(err); })
+    .finally(() => { $("btnLogin").disabled = false; });
+}
+$("btnLogout").addEventListener("click", () => {
+  if (sb) sb.auth.signOut();
+  admin = null; $("dash").hidden = true; $("login").hidden = false; $("mdp").value = "";
+});
+$("btnCsv").addEventListener("click", () => {
+  if (!participants.length) return;
+  const q = v => '"' + String(v ?? "").replace(/"/g, '""') + '"';
+  const lignes = [["Jour","Prénom","Nom","Email","Téléphone","Promo","Inscrit le"]].concat(participants.map(p => [jourOrga, p.prenom, p.nom, p.email || "", p.tel || "", p.promo || "", p.created_at || ""]));
+  const blob = new Blob(["\ufeff" + lignes.map(l => l.map(q).join(";")).join("\n")], { type: "text/csv;charset=utf-8" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "bbv-avent-" + jourOrga + "-decembre.csv"; a.click();
+});
+
+function rendreChips() {
+  $("chips").innerHTML = admin.jours.map(d => '<button type="button" class="chip' + (d.jour === jourOrga ? " sel" : "") + (d.gagnant ? " won" : "") + '" data-j="' + d.jour + '"><b>' + d.jour + "</b>" + d.nb + " ins.</button>").join("");
+}
+$("chips").addEventListener("click", e => { const c = e.target.closest(".chip"); if (c && !tourne) choisirJour(Number(c.dataset.j)); });
+
+function choisirJour(j) {
+  jourOrga = j; rendreChips();
+  const d = admin.jours[j - 1];
+  $("jourTitre").textContent = libelleJour(j);
+  $("jourInfo").textContent = d.nb + " inscrit" + (d.nb > 1 ? "s" : "") + (j === admin.aujourdhui ? " · inscriptions ouvertes jusqu'à minuit" : "");
+  $("resultat").classList.remove("on");
+  $("liste").innerHTML = '<div class="petit">Chargement…</div>';
+  appel("adminParticipants", mdp, j).then(l => {
+    participants = l; angle = 0;
+    if (document.fonts) document.fonts.load("800 30px Archivo").then(dessiner, () => {});
+    $("liste").innerHTML = l.length ? l.map((p, i) => "<div>" + (i + 1) + ". " + esc(p.prenom + " " + p.nom) + (p.promo ? ' <span class="petit">· ' + esc(p.promo) + "</span>" : "") + "</div>").join("") : '<div class="petit">Personne pour l\'instant.</div>';
+    dessiner();
+    if (d.gagnant) afficherGagnant(d.gagnant, true);
+    $("btnTourner").disabled = !l.length;
+    $("btnRefaire").hidden = !d.gagnant;
+  }).catch(err => { $("liste").innerHTML = '<div class="msg err">' + esc(errTxt(err)) + "</div>"; });
+}
+
+function dessiner() {
+  const c = $("roue"), x = c.getContext("2d"), W = c.width, R = W / 2 - 8, n = participants.length;
+  x.clearRect(0, 0, W, W);
+  x.save(); x.translate(W / 2, W / 2);
+  if (!n) { x.fillStyle = "#e6efe9"; x.beginPath(); x.arc(0, 0, R, 0, 7); x.fill(); x.fillStyle = "#5d7368"; x.font = "600 40px Archivo"; x.textAlign = "center"; x.fillText("Aucun inscrit", 0, 12); x.restore(); return; }
+  x.rotate(angle);
+  const pas = Math.PI * 2 / n;
+  for (let i = 0; i < n; i++) {
+    x.beginPath(); x.moveTo(0, 0); x.arc(0, 0, R, i * pas, (i + 1) * pas); x.closePath();
+    const col = COUL[(n % COUL.length === 1 && i === n - 1) ? 1 : i % COUL.length];
+    x.fillStyle = col; x.fill(); x.strokeStyle = "#fff"; x.lineWidth = 3; x.stroke();
+    if (n <= 60) {
+      x.save(); x.rotate(i * pas + pas / 2); x.textAlign = "right"; x.textBaseline = "middle";
+      x.fillStyle = (col === "#f2c14e" || col === "#e9e2cf") ? "#10231b" : "#fff";
+      const fs = Math.max(14, Math.min(40, 900 / n));
+      x.font = "800 " + fs + "px Archivo, system-ui, sans-serif";
+      let t = participants[i].prenom + " " + (participants[i].nom || "").charAt(0) + ".";
+      if (t.length > 16) t = t.slice(0, 15) + "…";
+      x.fillText(t, R - 22, 0); x.restore();
+    }
+  }
+  x.beginPath(); x.arc(0, 0, 46, 0, 7); x.fillStyle = "#fff"; x.fill(); x.lineWidth = 6; x.strokeStyle = "#0b3a2a"; x.stroke();
+  x.restore();
+}
+
+function lancer(refaire) {
+  if (tourne || !participants.length) return;
+  tourne = true; $("btnTourner").disabled = true; $("btnRefaire").disabled = true; $("resultat").classList.remove("on");
+  appel("adminTirer", mdp, jourOrga, !!refaire).then(r => {
+    const n = participants.length, pas = Math.PI * 2 / n;
+    // la flèche est en haut (-90°) : on aligne le centre de la part gagnante dessous
+    const cible = -Math.PI / 2 - (r.index * pas + pas / 2) + (Math.random() - .5) * pas * .6;
+    const depart = angle, tours = Math.PI * 2 * (6 + Math.floor(Math.random() * 3));
+    const T = Math.PI * 2, delta = (((cible - depart) % T) + T) % T;
+    const total = delta + tours, duree = matchMedia("(prefers-reduced-motion: reduce)").matches ? 300 : 5200, t0 = performance.now();
+    const step = t => {
+      const p = Math.min(1, (t - t0) / duree), e = 1 - Math.pow(1 - p, 4);
+      angle = depart + total * e; dessiner();
+      if (p < 1) requestAnimationFrame(step);
+      else {
+        tourne = false; $("btnTourner").disabled = false; $("btnRefaire").disabled = false; $("btnRefaire").hidden = false;
+        afficherGagnant(r.gagnant, r.deja);
+        const d = admin.jours[jourOrga - 1]; d.gagnant = r.gagnant; rendreChips();
+      }
+    };
+    requestAnimationFrame(step);
+  }).catch(err => { tourne = false; $("btnTourner").disabled = false; $("btnRefaire").disabled = false; $("resultat").innerHTML = '<div class="msg err">' + esc(errTxt(err)) + "</div>"; $("resultat").classList.add("on"); });
+}
+$("btnTourner").addEventListener("click", () => lancer(false));
+let confirmeRefaire = false;
+$("btnRefaire").addEventListener("click", () => {
+  if (!confirmeRefaire) { confirmeRefaire = true; $("btnRefaire").textContent = "Sûr ? Re-cliquer pour re-tirer"; setTimeout(() => { confirmeRefaire = false; $("btnRefaire").textContent = "Re-tirer"; }, 4000); return; }
+  confirmeRefaire = false; $("btnRefaire").textContent = "Re-tirer"; lancer(true);
+});
+
+function afficherGagnant(g, deja) {
+  $("resultat").innerHTML = '<div class="petit">' + (deja ? "Gagnant déjà tiré" : "Et le gagnant est…") + '</div><div class="nom">' + esc(g.prenom + " " + g.nom) + '</div><div style="margin-top:6px">' + esc(g.email || "") + (g.tel ? " · " + esc(g.tel) : "") + (g.promo ? " · " + esc(g.promo) : "") + "</div>";
+  $("resultat").classList.add("on");
+}
+
+/* ---------- Démarrage ---------- */
+if (DEMO) $("demo").hidden = false;
+const orgaDemandee = MODE_SERVEUR === "orga" || location.hash === "#orga";
+montrerOrga(orgaDemandee);
+appel("getEtat").then(r => { etat = r; rendreCalendrier(); })
+  .catch(err => { $("statut").textContent = "Erreur : " + errTxt(err); });
+}
+</script>
+</body>
+</html>
